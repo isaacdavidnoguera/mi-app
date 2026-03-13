@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buzón CUC Escucha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --verde: #00C48C;
+      --verde-oscuro: #009E72;
+      --azul: #0D1B2A;
+      --azul-medio: #1A2E42;
+      --blanco: #F4F9F6;
+      --gris: #8A9BAD;
+      --acento: #FFE34E;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--azul);
+      color: var(--blanco);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* Background decoration */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,196,140,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -150px; left: -150px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,227,78,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--verde);
+      color: var(--azul);
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1.2rem;
+    }
+
+    .logo-badge::before {
+      content: '●';
+      font-size: 0.5rem;
+      animation: pulse 1.5s infinite;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span {
+      color: var(--verde);
+    }
+
+    .subtitle {
+      margin-top: 0.8rem;
+      color: var(--gris);
+      font-size: 0.98rem;
+      font-weight: 300;
+      max-width: 400px;
+      margin-inline: auto;
+    }
+
+    .card {
+      background: var(--azul-medio);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gris);
+      margin-bottom: 0.5rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: var(--blanco);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.8rem 1rem;
+      outline: none;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(255,255,255,0.2);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--verde);
+      background: rgba(0,196,140,0.06);
+      box-shadow: 0 0 0 3px rgba(0,196,140,0.15);
+    }
+
+    select option {
+      background: var(--azul-medio);
+      color: var(--blanco);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--gris);
+      margin-top: 0.3rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      margin: 1.8rem 0;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--verde);
+      color: var(--azul);
+      border: none;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover {
+      background: var(--verde-oscuro);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0,196,140,0.3);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn::after {
+      content: ' →';
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+
+    .btn:hover::after { transform: translateX(4px); }
+
+    /* Success state */
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .success-msg .check {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .success-msg h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-msg p { color: var(--gris); font-size: 0.9rem; }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 0.78rem;
+      color: rgba(138,155,173,0.5);
+      text-align: center;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-badge">CUC Escucha — En línea</div>
+    <h1>Tu voz <span>importa</span></h1>
+    <p class="subtitle">Déjanos tu sugerencia de forma anónima y ayúdanos a mejorar la experiencia estudiantil.</p>
+  </header>
+
+  <div class="card">
+    <form id="buzonForm">
+
+      <div class="form-group">
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Ej. Laura Martínez Díaz" required />
+      </div>
+
+      <div class="form-group">
+        <label for="correo">Correo institucional</label>
+        <input type="email" id="correo" name="correo" placeholder="usuario@cuc.edu.co" required />
+      </div>
+
+      <div class="form-group">
+        <label for="programa">Programa académico</label>
+        <select id="programa" name="programa" required>
+          <option value="" disabled selected>Selecciona tu programa</option>
+          <option>Ingeniería de Sistemas</option>
+          <option>Ingeniería Industrial</option>
+          <option>Ingeniería Civil</option>
+          <option>Administración de Empresas</option>
+          <option>Derecho</option>
+          <option>Psicología</option>
+          <option>Arquitectura</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="categoria">Categoría de la sugerencia</label>
+        <select id="categoria" name="categoria" required>
+          <option value="" disabled selected>¿Sobre qué es tu sugerencia?</option>
+          <option>Bienestar estudiantil</option>
+          <option>Servicios académicos</option>
+          <option>Infraestructura</option>
+          <option>Inclusión y diversidad</option>
+          <option>Clases y docentes</option>
+          <option>Tecnología y sistemas</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="form-group">
+        <label for="mensaje">Tu sugerencia</label>
+        <textarea id="mensaje" name="mensaje" placeholder="Cuéntanos tu idea o sugerencia con el mayor detalle posible..." maxlength="500" required></textarea>
+        <div class="char-count"><span id="count">0</span> / 500</div>
+      </div>
+
+      <button type="submit" class="btn">Enviar sugerencia</button>
+    </form>
+
+    <div class="success-msg" id="successMsg">
+      <div class="check">✅</div>
+      <h2>¡Gracias por tu aporte!</h2>
+      <p>Tu sugerencia ha sido recibida. La Facultad de Ingeniería la revisará pronto.</p>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Universidad de la Costa — Facultad de Ingeniería · Buzón CUC Escucha
+  </footer>
+
+  <script>
+    // Character counter
+    const textarea = document.getElementById('mensaje');
+    const count = document.getElementById('count');
+    textarea.addEventListener('input', () => {
+      count.textContent = textarea.value.length;
+    });
+
+    // Form submission
+    document.getElementById('buzonForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      this.style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    });
+  </script>
+
+</body>
+</html>
